@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0914" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com https://cdn.jsdelivr.net https://*.googleusercontent.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://accounts.google.com https://*.firebaseapp.com https://www.gstatic.com https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://*.firebaseapp.com;"
+  />
+  <title>Ruta Nocturna — Nuestro Mapa</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./auth.js"></script>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <!-- Pantalla de bloqueo inicial: visible mientras no exista sesión autorizada -->
+  <section id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6.5-5.35-6.5-11a6.5 6.5 0 1 1 13 0c0 5.65-6.5 11-6.5 11Z" />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg>
+        </span>
+        <p class="auth-eyebrow">Acceso privado</p>
+        <h1 id="auth-title" class="auth-title">Ruta Nocturna</h1>
+        <p class="auth-subtitle">Nuestro Mapa</p>
+      </div>
+
+      <!-- Estado de verificación inicial o en curso -->
+      <div id="auth-loading" class="auth-loading" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="auth-loading-text">Verificando sesión...</span>
+      </div>
+
+      <!-- Mensajes de error o estado -->
+      <p id="auth-message" class="auth-message" role="alert" aria-live="assertive" hidden></p>
+
+      <!-- Controles de inicio de sesión -->
+      <div id="auth-actions" class="auth-actions" hidden>
+        <button id="btn-google-login" class="btn btn-primary" type="button">
+          <svg class="google-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.45c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.48 0-.72-.06-1.42-.19-2.02H12Z"/>
+            <path fill="#34A853" d="M12 22c2.76 0 5.08-.91 6.77-2.48l-3.3-2.56c-.92.62-2.1.99-3.47.99-2.67 0-4.93-1.8-5.74-4.22H2.85v2.64A10.2 10.2 0 0 0 12 22Z"/>
+            <path fill="#4A90E2" d="M6.26 13.73A6.14 6.14 0 0 1 5.94 12c0-.6.11-1.18.32-1.73V7.63H2.85A10.2 10.2 0 0 0 1.8 12c0 1.65.4 3.21 1.05 4.37l3.41-2.64Z"/>
+            <path fill="#FBBC05" d="M12 6.05c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.07 2.99 14.76 2 12 2A10.2 10.2 0 0 0 2.85 7.63l3.41 2.64C7.07 7.85 9.33 6.05 12 6.05Z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <!-- Respaldo cuando el navegador bloquea el popup -->
+        <button id="btn-google-redirect" class="btn btn-secondary" type="button" hidden>
+          <span>Usar inicio de sesión por redirección</span>
+        </button>
+
+        <!-- Reintento cuando falla la red al verificar permisos -->
+        <button id="btn-retry-access" class="btn btn-secondary" type="button" hidden>
+          <span>Reintentar verificación</span>
+        </button>
+
+        <!-- Permite cambiar de cuenta si hubo error de red tras iniciar sesión -->
+        <button id="btn-gate-logout" class="btn btn-ghost" type="button" hidden>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+
+      <p class="auth-footnote">Solo cuentas autorizadas pueden acceder al mapa.</p>
+    </div>
+  </section>
+
+  <!-- Barra de sesión autorizada (permanece oculta y vacía hasta verificar acceso) -->
+  <header id="app-header" class="app-header" hidden aria-hidden="true"></header>
+
+  <!-- Contenedor vacío para los siguientes sprints; solo se activa tras verificar acceso en Firestore -->
+  <main id="app-root" class="app-root" hidden aria-hidden="true"></main>
+</body>
+</html>
